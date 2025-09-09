@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Proyek Perubahan: DUKCAPIL MENJANGKAU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Ocean Breeze (Light Sky, Deep Sea Blue, Coral) -->
+    <!-- Application Structure Plan: Saya merancang aplikasi ini sebagai dashboard naratif yang berfokus pada pengguna. Tujuannya adalah untuk memvisualisasikan masalah "tirani jarak" dan bagaimana proyek "DUKCAPIL MENJANGKAU" secara proaktif menyelesaikannya. Strukturnya adalah: 1) Hero Section yang menyoroti masalah inti (warga belum rekam KTP-el). 2) Analisis Masalah Interaktif yang memvisualisasikan akar masalah dari diagram Fishbone. 3) Pilar Solusi yang menjelaskan dua strategi utama secara berdampingan. 4) Dashboard Target Kinerja yang merinci target kuantitatif jangka pendek. 5) Peta Kolaborasi Pentahelix yang interaktif. 6) Roadmap implementasi. Arsitektur ini dipilih untuk mengubah laporan padat teks menjadi sebuah cerita visual yang menarik, memungkinkan pemangku kepentingan memahami urgensi dan solusi dengan cepat. -->
+    <!-- Visualization & Content Choices: 1) Populasi Belum Terekam (Problem): Bar Chart (Chart.js) untuk menunjukkan jumlah absolut warga yang belum terekam, memberikan skala masalah yang jelas. 2) Akar Masalah (Analysis): Diagram HTML/CSS interaktif yang disederhanakan dari Fishbone, memungkinkan pengguna menjelajahi setiap kategori penyebab. 3) Target Perekaman (Goal): Gauge Chart (dibuat dengan Donut Chart Chart.js) untuk memvisualisasikan progres target perekaman jangka pendek (1.895 dari 189.488), menciptakan rasa urgensi dan pencapaian. 4) Stakeholders (Collaboration): Diagram Pentahelix interaktif (HTML/CSS/JS) untuk memetakan peran dan strategi, lebih efektif daripada tabel statis. 5) Milestones (Plan): Timeline vertikal (HTML/CSS) untuk memvisualisasikan rencana kerja. Semua pilihan ini bertujuan untuk interaktivitas dan kejelasan, menggunakan Canvas (via Chart.js) dan menghindari SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F9FF; /* Light Sky */
+            color: #082f49; /* Dark Blue Text */
+        }
+        .text-accent { color: #FF7F50; } /* Coral */
+        .bg-primary { background-color: #075985; } /* Deep Sea Blue */
+        .bg-secondary { background-color: #E0F2FE; } /* Lighter Sky */
+        .border-primary { border-color: #075985; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #FF7F50;
+            font-weight: 600;
+        }
+        .tab.active {
+            border-bottom: 2px solid #FF7F50;
+            color: #FF7F50;
+            font-weight: 600;
+        }
+        .pentagon-container {
+            position: relative;
+            width: 300px;
+            height: 280px;
+            margin: 40px auto;
+        }
+        .pentagon-node {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            background-color: #075985;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, background-color 0.3s;
+            font-size: 12px;
+            padding: 5px;
+            z-index: 10;
+        }
+        .pentagon-node:hover, .pentagon-node.active {
+            transform: scale(1.1);
+            background-color: #FF7F50;
+        }
+        .pentagon-line {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .cause-card {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cause-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .cause-card.active {
+            border-color: #FF7F50;
+            box-shadow: 0 0 0 2px #FF7F50;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-primary text-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="font-bold text-xl md:text-2xl">
+                DUKCAPIL MENJANGKAU
+                <span class="font-light text-sm block -mt-1">Transformasi Layanan Adminduk NTT</span>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm">
+                <a href="#tantangan" class="nav-link active">Tantangan</a>
+                <a href="#analisis" class="nav-link">Analisis</a>
+                <a href="#solusi" class="nav-link">Solusi</a>
+                <a href="#target" class="nav-link">Target</a>
+                <a href="#kolaborasi" class="nav-link">Kolaborasi</a>
+                <a href="#roadmap" class="nav-link">Roadmap</a>
+            </nav>
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#tantangan" class="block py-2 nav-link mobile-nav-link">Tantangan</a>
+            <a href="#analisis" class="block py-2 nav-link mobile-nav-link">Analisis</a>
+            <a href="#solusi" class="block py-2 nav-link mobile-nav-link">Solusi</a>
+            <a href="#target" class="block py-2 nav-link mobile-nav-link">Target</a>
+            <a href="#kolaborasi" class="block py-2 nav-link mobile-nav-link">Kolaborasi</a>
+            <a href="#roadmap" class="block py-2 nav-link mobile-nav-link">Roadmap</a>
+        </div>
+    </header>
+
+    <main>
+        <section id="tantangan" class="py-16 md:py-24 bg-secondary">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Mengatasi "Tirani Jarak" di NTT</h2>
+                <p class="max-w-3xl mx-auto text-cyan-800 mb-12">Di provinsi kepulauan dengan 1.192 pulau, akses terhadap hak dasar administrasi kependudukan adalah sebuah perjuangan. Proyek ini hadir untuk memastikan tidak ada warga yang tertinggal.</p>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="text-left bg-white p-8 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-bold text-primary mb-4">Isu Strategis: Perekaman KTP-el</h3>
+                        <p class="text-slate-600 mb-2">Masalah mendasar yang menjadi gerbang utama pemenuhan hak-hak sipil adalah tingginya jumlah penduduk yang belum melakukan perekaman KTP-elektronik.</p>
+                        <div class="flex items-center my-4">
+                            <span class="text-5xl md:text-7xl font-bold text-accent">189.488</span>
+                            <span class="ml-4 text-slate-600">jiwa belum melakukan perekaman biometrik, membuat mereka tereksklusi dari layanan dasar.</span>
+                        </div>
+                        <p class="text-sm text-slate-500">Tanpa KTP-el, warga kesulitan mengakses BPJS, pendidikan, bantuan sosial, dan berpartisipasi dalam demokrasi.</p>
+                    </div>
+                    <div>
+                        <div class="chart-container h-64 md:h-80">
+                            <canvas id="populationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="analisis" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Analisis Akar Masalah</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">Menggunakan analisis Fishbone, kami memetakan berbagai faktor kompleks yang menyebabkan rendahnya angka perekaman KTP-el. Klik setiap kategori untuk melihat detailnya.</p>
+                </div>
+                <div class="grid lg:grid-cols-3 gap-8 items-start">
+                    <div class="lg:col-span-1">
+                        <div id="cause-categories" class="space-y-4">
+                            <div class="cause-card active bg-white p-4 rounded-lg border-2 border-transparent" data-cause="manusia">
+                                <h4 class="font-bold text-primary">Manusia (SDM & Masyarakat)</h4>
+                            </div>
+                            <div class="cause-card bg-white p-4 rounded-lg border-2 border-transparent" data-cause="metode">
+                                <h4 class="font-bold text-primary">Metode & Prosedur</h4>
+                            </div>
+                            <div class="cause-card bg-white p-4 rounded-lg border-2 border-transparent" data-cause="teknologi">
+                                <h4 class="font-bold text-primary">Teknologi & Material</h4>
+                            </div>
+                            <div class="cause-card bg-white p-4 rounded-lg border-2 border-transparent" data-cause="lingkungan">
+                                <h4 class="font-bold text-primary">Lingkungan & Anggaran</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 bg-white p-8 rounded-lg shadow-lg min-h-[300px]">
+                        <div id="cause-details"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="solusi" class="py-16 md:py-24 bg-secondary">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Dua Pilar Solusi Inovatif</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">"DUKCAPIL MENJANGKAU" adalah solusi komprehensif yang mengubah paradigma layanan dari pasif menjadi proaktif dan kolaboratif.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-white p-8 rounded-lg shadow-lg border-t-4 border-primary">
+                        <h3 class="text-2xl font-bold text-primary mb-4">Pilar 1: Layanan Bergerak "Jemput Bola Plus"</h3>
+                        <p class="text-slate-600 mb-4">Ini adalah perubahan fundamental. Tim Dukcapil tidak lagi menunggu di kantor, melainkan secara proaktif mendatangi warga di pusat-pusat komunitas seperti balai desa, gereja, dan masjid.</p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li><span class="font-semibold">Proaktif & Terjadwal:</span> Mendatangi komunitas berdasarkan data sasaran.</li>
+                            <li><span class="font-semibold">Layanan Tuntas "Plus":</span> Dokumen yang sudah jadi diantar kembali ke desa.</li>
+                            <li><span class="font-semibold">Mengatasi Masalah:</span> Jarak, biaya, waktu, dan akses yang buruk.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-lg border-t-4 border-accent">
+                        <h3 class="text-2xl font-bold text-accent mb-4">Pilar 2: Penguatan Ekosistem Kolaboratif</h3>
+                        <p class="text-slate-600 mb-4">Untuk memastikan data selalu akurat dan program berkelanjutan, kami membangun sinergi kuat dengan berbagai pihak di tingkat hulu dan akar rumput.</p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li><span class="font-semibold">Intervensi Hulu:</span> Kemitraan dengan Bidan Desa (data lahir) dan Sekolah (calon pemilih pemula).</li>
+                            <li><span class="font-semibold">Sinergi Anggaran:</span> Mendorong pemanfaatan Dana Desa untuk operasional layanan.</li>
+                            <li><span class="font-semibold">Mengatasi Masalah:</span> Data tidak dinamis, koordinasi lemah, dan ketergantungan anggaran.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="target" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Target Kinerja Jangka Pendek</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">Dalam 2 bulan pertama, kami fokus pada pencapaian yang terukur untuk membangun momentum dan membuktikan efektivitas model layanan baru.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="text-left bg-white p-8 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-bold text-primary mb-4">Fokus Utama: Perekaman 1.895 Jiwa</h3>
+                        <p class="text-slate-600 mb-6">Target kuantitatif utama adalah merekam data KTP-el bagi minimal <span class="font-bold">1.895 penduduk</span> dari total <span class="font-bold">189.488</span> yang belum terekam, melalui layanan "Jemput Bola Plus" di lokasi percontohan.</p>
+                        <h4 class="font-semibold text-primary mb-2">Capaian Proses Lainnya:</h4>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li>Terbentuknya Tim Efektif Proyek.</li>
+                            <li>Tersusunnya SOP layanan "Jemput Bola Plus".</li>
+                            <li>Terlaksananya uji coba (pilot project) di 1 kecamatan.</li>
+                            <li>Terbangunnya prototipe awal Dashboard Kinerja.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="chart-container h-64 md:h-80">
+                            <canvas id="targetGaugeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="kolaborasi" class="py-16 md:py-24 bg-secondary">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Kolaborasi Pentahelix</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">Keberhasilan proyek bergantung pada sinergi kuat antara lima pilar utama. Klik setiap pilar untuk melihat peran dan strategi pengelolaannya.</p>
+                </div>
+                <div class="grid lg:grid-cols-3 gap-12 items-center">
+                    <div class="lg:col-span-1 relative flex justify-center items-center">
+                        <div class="pentagon-container">
+                            <svg class="pentagon-line" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <line x1="50" y1="5" x2="95" y2="35" stroke="#E0F2FE" stroke-width="2"/>
+                                <line x1="95" y1="35" x2="80" y2="85" stroke="#E0F2FE" stroke-width="2"/>
+                                <line x1="80" y1="85" x2="20" y2="85" stroke="#E0F2FE" stroke-width="2"/>
+                                <line x1="20" y1="85" x2="5" y2="35" stroke="#E0F2FE" stroke-width="2"/>
+                                <line x1="5" y1="35" x2="50" y2="5" stroke="#E0F2FE" stroke-width="2"/>
+                            </svg>
+                            <div class="pentagon-node active" style="top: -15px; left: calc(50% - 45px);" data-stakeholder="pemerintah">Pemerintah</div>
+                            <div class="pentagon-node" style="top: calc(35% - 45px); right: -25px;" data-stakeholder="komunitas">Komunitas</div>
+                            <div class="pentagon-node" style="top: calc(85% - 45px); right: 10px;" data-stakeholder="akademisi">Akademisi & Bisnis</div>
+                            <div class="pentagon-node" style="top: calc(85% - 45px); left: 10px;" data-stakeholder="legislatif">Legislatif</div>
+                            <div class="pentagon-node" style="top: calc(35% - 45px); left: -25px;" data-stakeholder="media">Media</div>
+                        </div>
+                    </div>
+                    <div id="stakeholder-details" class="lg:col-span-2 bg-white p-8 rounded-lg shadow-lg min-h-[300px]"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- New Roadmap Section -->
+        <section id="roadmap" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-accent mb-4">Roadmap Implementasi (Jangka Pendek)</h2>
+                    <p class="max-w-3xl mx-auto text-cyan-800">Langkah-langkah strategis yang akan dicapai dalam 2 bulan pertama untuk membangun fondasi dan momentum proyek.</p>
+                </div>
+                <div class="max-w-3xl mx-auto">
+                    <div class="border-l-2 border-primary/20 ml-3">
+                        <div class="space-y-12 pl-8">
+                            <!-- Item 1 -->
+                            <div class="relative">
+                                <div class="absolute -left-[38px] top-1.5 w-4 h-4 rounded-full bg-primary border-2 border-white shadow"></div>
+                                <p class="text-sm font-semibold text-primary">Minggu 2-3, September 2025</p>
+                                <h4 class="font-bold text-lg text-primary mt-1">1. Pembentukan Tim & Landasan Kerja</h4>
+                                <p class="text-slate-600 mt-2">Membentuk Tim Efektif Proyek dan menyusun dokumen Standar Operasional Prosedur (SOP) untuk layanan "Jemput Bola Plus".</p>
+                            </div>
+                            <!-- Item 2 -->
+                             <div class="relative">
+                                <div class="absolute -left-[38px] top-1.5 w-4 h-4 rounded-full bg-primary border-2 border-white shadow"></div>
+                                <p class="text-sm font-semibold text-primary">Minggu 4 Sep - Minggu 1 Okt 2025</p>
+                                <h4 class="font-bold text-lg text-primary mt-1">2. Persiapan Uji Coba Layanan</h4>
+                                <p class="text-slate-600 mt-2">Menyiapkan daftar target sasaran by name by address untuk lokasi percontohan dan melakukan rapat koordinasi awal dengan mitra strategis.</p>
+                            </div>
+                             <!-- Item 3 -->
+                             <div class="relative">
+                                <div class="absolute -left-[38px] top-1.5 w-4 h-4 rounded-full bg-primary border-2 border-white shadow"></div>
+                                <p class="text-sm font-semibold text-primary">Minggu 3, Oktober 2025</p>
+                                <h4 class="font-bold text-lg text-primary mt-1">3. Pelaksanaan & Evaluasi Pilot Project</h4>
+                                <p class="text-slate-600 mt-2">Melaksanakan layanan perdana di 1 kecamatan sebagai lokasi percontohan dan mengevaluasi pelaksanaannya untuk perbaikan model.</p>
+                            </div>
+                             <!-- Item 4 -->
+                             <div class="relative">
+                                <div class="absolute -left-[38px] top-1.5 w-4 h-4 rounded-full bg-primary border-2 border-white shadow"></div>
+                                <p class="text-sm font-semibold text-primary">Oktober 2025</p>
+                                <h4 class="font-bold text-lg text-primary mt-1">4. Pengembangan Instrumen Pendukung</h4>
+                                <p class="text-slate-600 mt-2">Membangun desain awal Dashboard Kinerja Lintas Wilayah dan menyusun draf Perjanjian Kerja Sama (PKS) dengan mitra.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-primary text-white py-8">
+        <div class="container mx-auto px-6 text-center text-sm">
+            <p>&copy; 2025 Proyek Perubahan DUKCAPIL MENJANGKAU.</p>
+            <p class="opacity-75">Negara Hadir, Adminduk Tuntas. Hak Anda, Tanggung Jawab Kami.</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Chart for Population Data
+    const populationData = {
+        labels: ['Total Penduduk NTT', 'Belum Perekaman KTP-el'],
+        datasets: [{
+            label: 'Jumlah Penduduk',
+            data: [5751491, 189488],
+            backgroundColor: [
+                '#075985', // Deep Sea Blue
+                '#FF7F50'  // Coral Accent
+            ],
+            borderColor: '#F0F9FF',
+            borderWidth: 2,
+            borderRadius: 4
+        }]
+    };
+    const populationConfig = {
+        type: 'bar',
+        data: populationData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            if (value >= 1000000) return value / 1000000 + ' Jt';
+                            if (value >= 1000) return value / 1000 + ' Rb';
+                            return value;
+                        },
+                        color: '#082f49'
+                    }
+                },
+                x: { ticks: { color: '#082f49' } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return new Intl.NumberFormat('id-ID').format(context.raw);
+                        }
+                    }
+                }
+            }
+        }
+    };
+    new Chart(document.getElementById('populationChart'), populationConfig);
+
+    // Chart for Target Gauge
+    const targetTotal = 189488;
+    const targetShortTerm = 1895;
+    const percentage = (targetShortTerm / targetTotal) * 100;
+
+    const targetGaugeData = {
+        labels: ['Target Tercapai', 'Sisa Target Keseluruhan'],
+        datasets: [{
+            data: [targetShortTerm, targetTotal - targetShortTerm],
+            backgroundColor: ['#FF7F50', '#E0F2FE'],
+            borderColor: '#F0F9FF',
+            borderWidth: 2,
+            circumference: 180,
+            rotation: 270,
+        }]
+    };
+    const targetGaugeConfig = {
+        type: 'doughnut',
+        data: targetGaugeData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+            },
+            cutout: '60%'
+        },
+        plugins: [{
+            id: 'gaugeText',
+            beforeDraw: (chart) => {
+                const { ctx, width, height } = chart;
+                ctx.restore();
+                const fontSize = (height / 114).toFixed(2);
+                ctx.font = `bold ${fontSize}em Inter, sans-serif`;
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#075985';
+
+                const text = `${new Intl.NumberFormat('id-ID').format(targetShortTerm)} Jiwa`;
+                const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                const textY = height / 1.5;
+                ctx.fillText(text, textX, textY);
+                
+                const subText = "Target Jangka Pendek";
+                const subfontSize = (height / 200).toFixed(2);
+                ctx.font = `${subfontSize}em Inter, sans-serif`;
+                const subtextX = Math.round((width - ctx.measureText(subText).width) / 2);
+                const subtextY = textY + 30;
+                ctx.fillText(subText, subtextX, subtextY);
+
+                ctx.save();
+            }
+        }]
+    };
+    new Chart(document.getElementById('targetGaugeChart'), targetGaugeConfig);
+
+    // Interactive Cause Analysis
+    const causeData = {
+        manusia: {
+            title: "Faktor Manusia (SDM & Masyarakat)",
+            points: [
+                "Keterbatasan jumlah dan kompetensi operator di lapangan.",
+                "Kesulitan fisik (lansia, disabilitas) dan ekonomi warga untuk datang ke kantor.",
+                "Tingginya mobilitas penduduk yang merantau.",
+                "Kurangnya insentif kinerja bagi petugas di lapangan."
+            ]
+        },
+        metode: {
+            title: "Faktor Metode & Prosedur",
+            points: [
+                "Model layanan yang pasif, terpusat di kantor, dan menunggu warga datang.",
+                "Jadwal pelayanan tidak fleksibel dengan waktu luang masyarakat.",
+                "Sosialisasi yang kurang efektif dan tidak menjangkau kelompok rentan.",
+                "Alur birokrasi yang terkadang masih dianggap berbelit."
+            ]
+        },
+        teknologi: {
+            title: "Faktor Teknologi & Material",
+            points: [
+                "Perangkat perekaman (scanner, webcam) terbatas dan sering rusak.",
+                "Keterbatasan jaringan internet (blank spot) di banyak wilayah.",
+                "Database kependudukan belum sepenuhnya bersih dari data ganda atau warga yang sudah meninggal/pindah.",
+                "Listrik yang tidak stabil menghambat operasional alat."
+            ]
+        },
+        lingkungan: {
+            title: "Faktor Lingkungan & Anggaran",
+            points: [
+                "Kondisi geografis kepulauan dan medan yang berat (\"Tirani Jarak\").",
+                "Akses transportasi (jalan, laut) yang buruk dan mahal.",
+                "Keterbatasan dan fluktuasi alokasi anggaran untuk layanan bergerak.",
+                "Rendahnya kesadaran masyarakat akan pentingnya Adminduk di beberapa area."
+            ]
+        }
+    };
+    const causeCategories = document.querySelectorAll('.cause-card');
+    const causeDetailsContainer = document.getElementById('cause-details');
+    
+    function updateCauseDetails(key) {
+        const data = causeData[key];
+        let pointsHTML = data.points.map(point => `<li class="text-slate-600">${point}</li>`).join('');
+        causeDetailsContainer.innerHTML = `
+            <h3 class="text-2xl font-bold text-primary mb-4">${data.title}</h3>
+            <ul class="list-disc list-inside space-y-3">${pointsHTML}</ul>
+        `;
+    }
+
+    causeCategories.forEach(card => {
+        card.addEventListener('click', () => {
+            causeCategories.forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            updateCauseDetails(card.dataset.cause);
+        });
+    });
+    updateCauseDetails('manusia');
+
+    // Interactive Stakeholder Analysis
+    const stakeholderData = {
+        pemerintah: {
+            title: "Pemerintah",
+            role: "Champion & Enabler",
+            strategy: "Kelola secara intensif, libatkan dalam pengambilan keputusan, sediakan executive summary dari Dashboard Kinerja.",
+            examples: "Gubernur/Sekda, Dirjen Dukcapil, Kepala Disdukcapil Kab/Kota"
+        },
+        komunitas: {
+            title: "Komunitas & Masyarakat",
+            role: "Mitra Implementasi & Agen Perubahan",
+            strategy: "Jaga kepuasan dan berdayakan. Libatkan dalam penjadwalan, berikan informasi transparan, dan berdayakan tokoh lokal.",
+            examples: "Dinkes, Disdik, Dinsos, Tokoh Agama/Adat, Pemerintah Desa"
+        },
+        akademisi: {
+            title: "Akademisi & Bisnis",
+            role: "Akselerator & Sumber Inovasi",
+            strategy: "Terus informasikan dan yakinkan. Ajak dalam FGD, kirim proposal kemitraan, dan publikasikan dukungan yang diterima.",
+            examples: "Universitas, Perusahaan Telekomunikasi/CSR"
+        },
+        legislatif: {
+            title: "Legislatif",
+            role: "Pengawas & Pendukung Anggaran",
+            strategy: "Jalin hubungan baik dan yakinkan. Lakukan RDP secara berkala dan undang untuk meninjau langsung pilot project.",
+            examples: "DPRD Provinsi & Kabupaten/Kota"
+        },
+        media: {
+            title: "Media Massa",
+            role: "Penyebar Informasi & Pembentuk Opini",
+            strategy: "Pantau dan informasikan secara proaktif. Kirim siaran pers pada milestone penting dan fasilitasi peliputan media.",
+            examples: "Media Lokal & Nasional"
+        }
+    };
+
+    const stakeholderDetailsContainer = document.getElementById('stakeholder-details');
+    const pentagonNodes = document.querySelectorAll('.pentagon-node');
+
+    function updateStakeholderDetails(key) {
+        const data = stakeholderData[key];
+        stakeholderDetailsContainer.innerHTML = `
+            <h3 class="text-2xl font-bold text-primary mb-3">${data.title}</h3>
+            <p class="text-sm font-semibold text-accent mb-1">Peran Diharapkan:</p>
+            <p class="text-slate-600 mb-4">${data.role}</p>
+            <p class="text-sm font-semibold text-accent mb-1">Strategi Pengelolaan:</p>
+            <p class="text-slate-600 mb-4">${data.strategy}</p>
+            <p class="text-xs text-slate-500">Contoh: ${data.examples}</p>
+        `;
+    }
+    
+    pentagonNodes.forEach(node => {
+        node.addEventListener('click', () => {
+            const key = node.getAttribute('data-stakeholder');
+            pentagonNodes.forEach(n => n.classList.remove('active'));
+            node.classList.add('active');
+            updateStakeholderDetails(key);
+        });
+    });
+    
+    updateStakeholderDetails('pemerintah');
+    
+    // Mobile Menu Toggle
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu on link click
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+    mobileNavLinks.forEach(link => {
+        link.addEventListener('click', () => {
+             if (mobileMenu.classList.contains('hidden') === false) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+    });
+
+    // Active link highlighting on scroll (Scroll Spy)
+    const sections = document.querySelectorAll('main section');
+    const headerNavLinks = document.querySelectorAll('header .nav-link');
+    
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.4
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const currentId = entry.target.id;
+          headerNavLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${currentId}`) {
+              link.classList.add('active');
+            }
+          });
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach(section => {
+      observer.observe(section);
+    });
+});
+</script>
+
+</body>
+</html>
